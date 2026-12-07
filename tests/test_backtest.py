@@ -13,11 +13,16 @@ from sba_risk.backtest import (
     FIT_YEARS,
     ROLES,
     TEST_YEARS,
+    approvals,
     backtest,
     bank_weights,
+    centered_p_value,
     completeness,
+    decision_comparison,
+    holm,
     load_candidates,
     register_t1_t2,
+    register_t3_t4,
     scores,
     segments,
     sha256,
@@ -101,6 +106,8 @@ def fake_predictions(n: int = 400, seed: int = 0) -> pd.DataFrame:
         "risk_champion": np.clip(y * 0.8 + 0.1 + rng.normal(0, 0.05, n), 0.01, 0.99),
         "risk_challenger": np.clip(y * 0.3 + 0.35 + rng.normal(0, 0.2, n), 0.01, 0.99),
         "risk_benchmark": np.full(n, 0.5),
+        "sba_share": np.full(n, 0.5),
+        "chgoff_prin_gr": np.where(y == 1, 50_000.0, np.nan),
     })
 
 
@@ -157,3 +164,51 @@ def test_register_reads_t1_and_t2_from_the_table():
     assert register["T1"]["light"] == "zelená"  # champion je mnohem lepší než konstanta
     assert register["T2"]["light"] == "zelená"
     assert set(register["T2"]["value"]) == {str(y) for y in TEST_YEARS}
+
+
+def test_approvals_follow_break_even_threshold():
+    # Marže 10 %, LGD 0,5, záruka 0,5 → práh = 0,1 / (0,1 + 0,25) ≈ 0,286.
+    pred = pd.DataFrame({"sba_share": [0.5, 0.5], "risk_champion": [0.2, 0.3],
+                         "risk_challenger": [0.3, 0.2], "risk_benchmark": [0.29, 0.28]})
+    out = approvals(pred, margin=0.10, lgd=0.5)
+    assert out["champion"].tolist() == [True, False]
+    assert out["challenger"].tolist() == [False, True]
+    assert out["benchmark"].tolist() == [False, True]
+    assert out["schválit vše"].all()
+
+
+def test_centered_p_value():
+    assert centered_p_value(0.0, np.array([-1.0, 1.0])) == 1.0  # nulový rozdíl: p = 1
+    # Všechny bootstrapové průměry blízko kladného odhadu → rozdíl je skutečný, p malé.
+    assert centered_p_value(10.0, np.full(999, 10.0)) == pytest.approx(1 / 1000)
+
+
+def test_holm_multiplies_smallest_p_by_number_of_tests():
+    assert holm({"T3": 0.01, "T4": 0.04}) == pytest.approx({"T3": 0.02, "T4": 0.04})
+    assert holm({"T3": 0.03, "T4": 0.02}) == pytest.approx({"T3": 0.04, "T4": 0.04})
+    assert holm({"T3": 0.6, "T4": 0.9}) == pytest.approx({"T3": 1.0, "T4": 1.0})
+
+
+def test_profit_difference_counts_only_loans_where_rules_disagree():
+    # Úvěr 1 splacen (zisk 10 % z 100 000), úvěr 2 odepsán (ztráta 50 % z 40 000 = 20 000).
+    pred = pd.DataFrame({
+        "bank": ["A", "B"], "year": [2007, 2007], "default": [0, 1], "gr_appv": [100_000, 50_000],
+        "sba_share": [0.5, 0.5], "chgoff_prin_gr": [np.nan, 40_000],
+        "risk_champion": [0.1, 0.9], "risk_challenger": [0.1, 0.1], "risk_benchmark": [0.9, 0.9],
+    })
+    table = decision_comparison(pred, lgd=0.5, margins=(0.10,), n_boot=20)
+    get = table[table["period"] == "celkem"].set_index(["model_a", "model_b"])
+    # champion zamítne odepsaný úvěr, challenger ho schválí → champion ušetří 20 000
+    assert get.loc[("champion", "challenger"), "diff_total_usd"] == 20_000
+    assert get.loc[("champion", "schválit vše"), "diff_total_usd"] == 20_000
+    # benchmark zamítne oba: ušetří 20 000, ale přijde o zisk 10 000
+    assert get.loc[("benchmark", "schválit vše"), "diff_total_usd"] == 10_000
+    assert get.loc[("champion", "challenger"), "approved_a"] == 0.5
+
+
+def test_register_t3_t4_on_a_model_that_knows_the_outcome():
+    table = decision_comparison(fake_predictions(), lgd=0.6, n_boot=200)
+    register = register_t3_t4(table)
+    assert register["T4"]["light"] == "zelená"  # zamítá odepsané → vydělá víc při každé marži
+    assert register["T3"]["diff_per_loan_usd"] > 0
+    assert register["T3"]["p_holm"] >= register["T3"]["p_value"]

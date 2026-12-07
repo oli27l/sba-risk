@@ -26,6 +26,35 @@
         ]
       },
       "light": "zelená"
+    },
+    "T3": {
+      "statistic": "zisk champion − challenger na úvěr (marže 10%)",
+      "diff_per_loan_usd": 1321.5657649502853,
+      "ci95": [
+        459.0704541318099,
+        2080.3947032088395
+      ],
+      "diff_total_usd": 128881736.52948171,
+      "p_value": 0.003996003996003996,
+      "p_holm": 0.003996003996003996,
+      "light": "zelená"
+    },
+    "T4": {
+      "statistic": "zisk champion − schválit vše na úvěr (marže 10%)",
+      "diff_per_loan_usd": 2438.6450250228418,
+      "ci95": [
+        1073.9793983354273,
+        3606.323304403761
+      ],
+      "diff_total_usd": 237821540.13027757,
+      "p_value": 0.000999000999000999,
+      "p_holm": 0.001998001998001998,
+      "diff_per_loan_by_margin": {
+        "5%": 4873.21592077349,
+        "10%": 2438.6450250228418,
+        "20%": 658.2050952605566
+      },
+      "light": "zelená"
     }
   },
   "winners_curse": [
