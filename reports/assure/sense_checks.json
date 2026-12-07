@@ -1,0 +1,75 @@
+{
+  "register": {
+    "T5": {
+      "statistic": "bias = průměrné riziko − skutečný podíl, po rocích (nejhorší rok)",
+      "value": {
+        "2007.0": -0.18640359156862094,
+        "2008.0": -0.13249795622652605
+      },
+      "ci95": {
+        "2007.0": [
+          -0.2355755775676652,
+          -0.12657565365808165
+        ],
+        "2008.0": [
+          -0.1927761592459653,
+          -0.07845427538163038
+        ]
+      },
+      "light": "červená"
+    },
+    "T6": {
+      "statistic": "relativní bias odvětví, Holm přes odvětví s ≥ 1 000 úvěry",
+      "sectors_tested": 15,
+      "flagged": {
+        "Výroba": {
+          "relative_bias": 0.047149232999850924,
+          "p_holm": 0.014985014985014984
+        },
+        "Zdravotní a sociální péče": {
+          "relative_bias": 0.08247631203227823,
+          "p_holm": 0.014985014985014984
+        },
+        "Nemovitosti a pronájem": {
+          "relative_bias": -0.07312519842980844,
+          "p_holm": 0.014985014985014984
+        },
+        "Finance a pojišťovnictví": {
+          "relative_bias": -0.0994473280743084,
+          "p_holm": 0.014985014985014984
+        }
+      },
+      "largest": 0.0994473280743084,
+      "light": "červená"
+    },
+    "T7": {
+      "statistic": "kalibrační regrese logit P(y = 1) = a + b · logit(riziko)",
+      "a": {
+        "value": 0.5722757156426416,
+        "ci95": [
+          0.14856034086172187,
+          0.9273912461112298
+        ]
+      },
+      "b": {
+        "value": 0.7219969095277101,
+        "ci95": [
+          0.5689264262687183,
+          0.8701437956270751
+        ]
+      },
+      "light": "oranžová"
+    },
+    "T8": {
+      "statistic": "zaměstnanci × 2: podíl úvěrů, u nichž riziko vzroste o > 0,5 p. b.",
+      "loans": 94877,
+      "share_up": 0.11570770576641336,
+      "share_down": 0.37598153398610834,
+      "mean_change": -0.005637689468259862,
+      "median_change": -0.0020506809260383146,
+      "light": "oranžová"
+    }
+  },
+  "n_boot": 1000,
+  "seed": 0
+}
