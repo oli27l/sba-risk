@@ -12,8 +12,11 @@ nemění.
 | Role | Model | Nastavení | Soubor |
 |---|---|---|---|
 | **Champion** | gradient boosting (`HistGradientBoostingClassifier`) | `learning_rate=0.05`, `max_leaf_nodes=63`, seed 0 | `src/sba_risk/artifacts/model.joblib`, SHA-256 `22546710…39ea96` (release v0.1.0) |
-| **Challenger** | logistická regrese (L2) | `C=0.01` (vybráno na validaci v Develop) | zmrazí se v kroku 2, hash se zapíše sem |
-| **Naivní benchmark** | podíl odepsaných v odvětví (`SectorRate`) | – | zmrazí se v kroku 2, hash se zapíše sem |
+| **Challenger** | logistická regrese (L2) | `C=0.01` (vybráno na validaci v Develop) | `assure/frozen/logit.joblib`, SHA-256 `752df462…32db9f` |
+| **Naivní benchmark** | podíl odepsaných v odvětví (`SectorRate`) | – | `assure/frozen/baseline.joblib`, SHA-256 `02e4388d…2d90f2` |
+
+Otisky challengera a benchmarku byly doplněné při zmrazení (krok 14), jak plán ohlašoval.
+Hranice testů se nezměnily. Úplné otisky a posuny jsou v `assure/frozen/candidates.json`.
 
 **Jak se kandidáti použijí:** stejně jako v balíčku. Pravděpodobnost z modelu se posune v logit
 škále o posun odhadnutý backtestem v čase a bootstrapem po bankách (`uncertainty.py`). Pro

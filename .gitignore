@@ -28,6 +28,9 @@ zadani/
 # Uložený model patří do balíčku
 !src/sba_risk/artifacts/*.joblib
 
+# Zmrazení kandidáti pro Assure (testuje se přesně tento soubor)
+!assure/frozen/*.joblib
+
 # Měření pokrytí kódu testy
 .coverage
 

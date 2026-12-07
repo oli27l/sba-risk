@@ -1,0 +1,56 @@
+{
+  "fit_years": [
+    1990,
+    2003
+  ],
+  "test_years": [
+    2007,
+    2008
+  ],
+  "candidates": {
+    "champion": {
+      "model": "boosting",
+      "params": {
+        "learning_rate": 0.05,
+        "max_leaf_nodes": 63
+      },
+      "file": "src/sba_risk/artifacts/model.joblib",
+      "sha256": "22546710ec66355dd26f09e5078d0026dbd849023676c738bd6254c59139ea96",
+      "shift": {
+        "level": 0.8,
+        "shift": 0.528785664857373,
+        "low": -0.12367454388206056,
+        "high": 1.2628663471055959,
+        "n_boot": 20,
+        "n_offsets": 30,
+        "test_coverage": 0.8333333333333334
+      }
+    },
+    "challenger": {
+      "model": "logit",
+      "params": {
+        "C": 0.01
+      },
+      "file": "assure/frozen/logit.joblib",
+      "sha256": "752df462a75ea79c6bdf7c6e9ed1d7017e7e1622b9cdbe844dd065361232db9f",
+      "shift": {
+        "level": 0.8,
+        "shift": 0.5557966535830052,
+        "low": -0.08689342755857721,
+        "high": 1.0429526230645816
+      }
+    },
+    "benchmark": {
+      "model": "baseline",
+      "params": {},
+      "file": "assure/frozen/baseline.joblib",
+      "sha256": "02e4388de4c0eee385ee90e1f0510c468f97ae5d3e6a6f9d5673d37e142d90f2",
+      "shift": {
+        "level": 0.8,
+        "shift": 0.811620766360577,
+        "low": -0.0318980752377771,
+        "high": 1.1821960263823788
+      }
+    }
+  }
+}

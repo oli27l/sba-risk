@@ -40,6 +40,9 @@ def fit_weighted(make_model, X: pd.DataFrame, y: pd.Series, weights: np.ndarray)
     Váhy dostane jen poslední krok pipeline (model), příprava dat se učí bez vah."""
     keep = weights > 0
     model = make_model()
+    if not hasattr(model, "steps"):  # jednoduchý model bez pipeline (SectorRate): řádky zopakujeme
+        rows = np.repeat(np.arange(len(y)), weights)
+        return model.fit(X.iloc[rows], y.iloc[rows])
     step = model.steps[-1][0]  # název posledního kroku pipeline, např. „histgradientboostingclassifier“
     return model.fit(X[keep], y[keep], **{f"{step}__sample_weight": weights[keep]})
 
