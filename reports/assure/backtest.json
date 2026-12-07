@@ -1,0 +1,56 @@
+{
+  "register": {
+    "T1": {
+      "statistic": "Brier skill championa proti benchmarku",
+      "value": 0.13776840638332521,
+      "ci95": [
+        0.06757731812438844,
+        0.18833464435921954
+      ],
+      "light": "zelená"
+    },
+    "T2": {
+      "statistic": "AUC championa po rocích (nejhorší rok rozhoduje)",
+      "value": {
+        "2007": 0.6599933209375818,
+        "2008": 0.6634496790514688
+      },
+      "ci95": {
+        "2007": [
+          0.6173012899723066,
+          0.7018445917879236
+        ],
+        "2008": [
+          0.6050544576010807,
+          0.7227127870984632
+        ]
+      },
+      "light": "zelená"
+    }
+  },
+  "winners_curse": [
+    {
+      "role": "champion",
+      "model": "boosting",
+      "valid_2001_03": 0.6212953249872077,
+      "develop_test_2004_06": 0.6813289464229867,
+      "assure_test_2007_08": 0.6645605118160753
+    },
+    {
+      "role": "challenger",
+      "model": "logit",
+      "valid_2001_03": 0.572510545316635,
+      "develop_test_2004_06": 0.6082585660823068,
+      "assure_test_2007_08": 0.5478642576815194
+    },
+    {
+      "role": "benchmark",
+      "model": "baseline",
+      "valid_2001_03": 0.538020686359308,
+      "develop_test_2004_06": 0.5358449894423033,
+      "assure_test_2007_08": 0.5337097974331844
+    }
+  ],
+  "n_boot": 1000,
+  "seed": 0
+}

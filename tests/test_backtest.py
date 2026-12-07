@@ -11,10 +11,17 @@ from sba_risk.backtest import (
     CANDIDATES_PATH,
     CHALLENGERS,
     FIT_YEARS,
+    ROLES,
     TEST_YEARS,
+    backtest,
+    bank_weights,
     completeness,
     load_candidates,
+    register_t1_t2,
+    scores,
+    segments,
     sha256,
+    traffic_light,
 )
 from sba_risk.features import SPLITS
 from sba_risk.model import MODEL_PATH, SectorRate, golden_loans
@@ -77,3 +84,76 @@ def test_frozen_candidates_match_their_hashes_and_the_released_champion():
     loaded = load_candidates()
     p = {role: c["model"].predict_proba(golden_loans())[:, 1] for role, c in loaded.items()}
     assert all(((0 < v) & (v < 1)).all() for v in p.values())
+
+
+def fake_predictions(n: int = 400, seed: int = 0) -> pd.DataFrame:
+    """Vymyšlené predikce na testu: champion zná výsledek skoro přesně, challenger trochu,
+    benchmark dává všem stejné riziko."""
+    rng = np.random.default_rng(seed)
+    y = rng.integers(0, 2, n)
+    return pd.DataFrame({
+        "bank": rng.choice([f"banka {i}" for i in range(20)], n),
+        "sector": rng.choice(["Maloobchod", "Výroba"], n),
+        "gr_appv": rng.uniform(10_000, 500_000, n),
+        "new_business": rng.integers(0, 2, n),
+        "year": rng.choice(list(TEST_YEARS), n),
+        "default": y,
+        "risk_champion": np.clip(y * 0.8 + 0.1 + rng.normal(0, 0.05, n), 0.01, 0.99),
+        "risk_challenger": np.clip(y * 0.3 + 0.35 + rng.normal(0, 0.2, n), 0.01, 0.99),
+        "risk_benchmark": np.full(n, 0.5),
+    })
+
+
+def test_scores_with_weights_equal_duplicated_rows():
+    y, p = np.array([0, 1, 0, 1]), np.array([0.2, 0.7, 0.4, 0.3])
+    w = np.array([2, 1, 0, 3])
+    rows = np.repeat(np.arange(4), w)
+    for metric, value in scores(y, p, w).items():
+        assert value == pytest.approx(scores(y[rows], p[rows])[metric])
+
+
+def test_bank_weights_give_all_loans_of_one_bank_the_same_weight():
+    banks = pd.Series(["A", "A", "B", "C", None, None])
+    draws = list(bank_weights(banks, n_boot=50, seed=1))
+    assert len(draws) == 50
+    for w in draws:
+        assert w[0] == w[1] and w[4] == w[5]  # chybějící banka = jedna společná „banka“
+        assert w[[0, 2, 3, 4]].sum() == 4  # vylosovaly se 4 banky (s opakováním)
+    again = list(bank_weights(banks, n_boot=50, seed=1))
+    assert all((a == b).all() for a, b in zip(draws, again))  # stejný seed = stejné vzorky
+
+
+def test_segments_cover_years_amounts_new_business_and_large_sectors():
+    pred = fake_predictions()
+    pred.loc[:4, "sector"] = "Těžba"  # malé odvětví
+    masks = segments(pred, min_segment=100)
+    assert masks["celkem"].all()
+    assert {f"rok {y}" for y in TEST_YEARS} <= set(masks)
+    assert sum(name.startswith("částka") for name in masks) == 4
+    assert {"Maloobchod", "Výroba"} <= set(masks) and "Těžba" not in masks
+    assert sum(masks[f"rok {y}"].sum() for y in TEST_YEARS) == len(pred)
+
+
+def test_traffic_light_follows_the_plan_thresholds():
+    assert traffic_light(0.10, green=0.10, red=0.03) == "zelená"
+    assert traffic_light(0.05, green=0.10, red=0.03) == "oranžová"
+    assert traffic_light(0.03, green=0.10, red=0.03) == "oranžová"
+    assert traffic_light(0.0299, green=0.10, red=0.03) == "červená"
+
+
+def test_backtest_ranks_a_good_model_above_a_constant_one():
+    table = backtest(fake_predictions(), n_boot=50, min_segment=100)
+    get = table.set_index(["segment", "role", "metric"])["value"]
+    assert get["celkem", "champion", "auc"] > 0.95
+    assert get["celkem", "benchmark", "auc"] == 0.5
+    assert get["celkem", "benchmark", "brier_skill"] == 0
+    assert get["celkem", "champion", "brier_skill"] > get["celkem", "challenger", "brier_skill"] > 0
+    assert (table["low"] <= table["value"] + 1e-12).all() and (table["value"] <= table["high"] + 1e-12).all()
+    assert set(table["role"]) == set(ROLES)
+
+
+def test_register_reads_t1_and_t2_from_the_table():
+    register = register_t1_t2(backtest(fake_predictions(), n_boot=20, min_segment=100))
+    assert register["T1"]["light"] == "zelená"  # champion je mnohem lepší než konstanta
+    assert register["T2"]["light"] == "zelená"
+    assert set(register["T2"]["value"]) == {str(y) for y in TEST_YEARS}
