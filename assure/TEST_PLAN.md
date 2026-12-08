@@ -144,3 +144,54 @@ Pokrytí proto čekám spíš nízké. Nová jsou čísla: 90% interval, pokryt�
 | U1 🔴 | champion zůstává, interval se ale v reportu i v balíčku nesmí podávat jako 90% jistota (limit + úkol pro Develop) |
 | U3 nebo U4 🟠 / 🔴 | champion zůstává; úvěry v šedé zóně posuzuje člověk, uvést v limitech |
 | jinak | **champion zůstává**, interval platí |
+
+---
+
+# Part III: Stres (doplněno 8. 12. 2026, před výpočtem)
+
+Ptám se, **kde champion přestává být důvěryhodný**. Kandidát, úvěry 2007–08, LGD 0,620 a marže
+10 % jsou stejné jako v Part I a II.
+
+## 9. Kde končí data
+
+- **Rozsah učení:** 0,5. až 99,5. percentil let 1990–2003 pro číselné vstupy a seznam viděných
+  kategorií. Rozsahy jsou uložené v `model_info.json` a balíček podle nich varuje. Pro každý vstup
+  uvedu, jaká část úvěrů 2007–08 leží mimo.
+- **Případ mimo data:** úvěr **5 mil. USD**. Od roku 2010 je to legální strop programu 7(a), ale
+  model se učil jen do 1,4 mil. USD. Ukážu, co champion predikuje podél částky (průměr přes 2 000
+  úvěrů z let 2007–08, ostatní údaje beze změny), a porovnám to se skutečností u úvěrů 2007–08
+  nad hranicí učení.
+- **Žadatelé, které banka zamítla:** v datech nejsou vůbec. Rozeberu to jen slovně, čísla k tomu nemám.
+
+## 10. Registr stresových testů
+
+**Scénář „rok 2007 znovu“:** δ_2007 je posun v logitu, při kterém se průměrné riziko championa
+na úvěrech 2007 rovná skutečnému podílu odepsaných (44,6 %). LGD se změří na odepsaných úvěrech
+2007–08. Jako mírnější verzi uvedu δ pro dolní odhad skutečnosti (32,0 %, kdyby všechny chybějící
+úvěry splatily).
+
+| ID | Otázka | Statistika | 🟢 zelená | 🟠 oranžová | 🔴 červená | Akce při 🟠 / 🔴 |
+|---|---|---|---|---|---|---|
+| **S1** | Posunul se svět? | PSI každého vstupu: roky 1990–2003 proti 2007–08; počet vstupů s PSI > 0,25 | žádný | 1–2 | ≥ 3 | 🟠 sledovat tyto vstupy; 🔴 v Develop přeučit na novějších letech a PSI hlídat čtvrtletně |
+| **S2** | Jak velká krize rozbije pravidlo? (reverse stress test) | δ* = posun skutečného rizika v logitu (pro všechny úvěry stejný), při kterém je očekávaný zisk schválených úvěrů 0 (LGD 0,620) | δ* ≥ 1,5 · δ_2007 | δ_2007 ≤ δ* < 1,5 · δ_2007 | δ* < δ_2007 | 🟠 v recesi přejít na opatrné pravidlo; 🔴 pravidlo v recesi nesmí rozhodovat samo |
+| **S3** | Co udělá pravidlo, když se rok 2007 zopakuje? (pesimistický scénář) | očekávaný zisk na úvěr při δ_2007 a LGD z let 2007–08: běžné pravidlo vs. schválit vše | zisk > 0 | zisk ≤ 0, ale víc než schválit vše | zisk ≤ schválit vše | 🟠 / 🔴 při spuštění recese přejít na opatrné pravidlo nebo rozhoduje člověk |
+
+**Proč tyto hranice:**
+- **S1:** pro PSI je běžné pravidlo z bankovní praxe: < 0,1 stabilní, 0,1–0,25 střední posun, > 0,25 velký posun.
+- **S2:** pravidlo by mělo přežít krizi velkou jako rok 2007 i s rezervou. Rezervu 1,5× volím jako
+  úsudek: rok 2007 nebyl nejhorší možný.
+- **S3:** pravidlo v krizi nemusí vydělávat, ale nesmí být horší, než kdyby banka schvalovala všechno.
+
+**Doplňkově bez semaforu:**
+- δ* opatrného pravidla (horní hranice 80% intervalu) a pravidla „schválit vše“;
+- o kolik by muselo vzrůst LGD, aby zisk schválených úvěrů klesl na 0.
+
+## 11. Rozhodnutí podle výsledků Part III (stanoveno předem)
+
+| Výsledek | Rozhodnutí |
+|---|---|
+| S2 nebo S3 🔴 | champion zůstává, ale v recesi **nesmí rozhodovat sám**. Spouštěč: když podíl odepsaných nového ročníku překročí predikci, přechází se na opatrné pravidlo a rozhoduje člověk. |
+| S1 🔴 | úkol pro Develop: přeučit na novějších letech; v provozu sledovat PSI |
+| jinak | champion zůstává |
+
+Na konci reportu uvedu **2–3 známé limity**, u každého důkaz a co dělat, když nastane.
