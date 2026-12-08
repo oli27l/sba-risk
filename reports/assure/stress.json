@@ -1,0 +1,126 @@
+{
+  "register": {
+    "S1": {
+      "statistic": "počet vstupů s PSI > 0,25 (1990–2003 vs. 2007–08)",
+      "value": 7,
+      "inputs": {
+        "log_gr_appv": 0.5949081462136483,
+        "sba_share": 2.448205083562949,
+        "retained_job": 0.8162298047363371,
+        "low_doc": 1.617113772749774,
+        "same_state": 0.26805429081430854,
+        "sector": 3.262193152336802,
+        "rev_line_cr": 0.6199852062020685
+      },
+      "light": "červená"
+    },
+    "S2": {
+      "statistic": "δ*, při kterém očekávaný zisk schválených úvěrů klesne na 0",
+      "value": 1.5291443467140198,
+      "delta_2007": 0.9525260329246521,
+      "ratio": 1.6053570126780776,
+      "light": "zelená"
+    },
+    "S3": {
+      "statistic": "očekávaný zisk na žádost ve scénáři „rok 2007 znovu“ (USD)",
+      "value": 1220.5095828425651,
+      "approve_all": -2043.1409663243633,
+      "light": "zelená"
+    }
+  },
+  "outside_amount": {
+    "amount": 5000000,
+    "risk": 0.17067343485819697,
+    "risk_at_edge": 0.1706204333880131,
+    "risk_at_median": 0.2004174135401029,
+    "max_test_amount": 4000000.0,
+    "test_loans_above": 1273
+  },
+  "lgd_train": 0.6202982326646115,
+  "lgd_2007_08": 0.8345019398872283,
+  "delta_2007": 0.9525260329246521,
+  "delta_2007_mild": 0.33833950757980347,
+  "break_points": {
+    "běžné pravidlo": {
+      "delta_star": 1.5291443467140198,
+      "mean_risk_at_break": 0.5550482920697956,
+      "lgd_multiplier_star": 3.5623288639441553
+    },
+    "opatrné pravidlo": {
+      "delta_star": 2.394953668117523,
+      "mean_risk_at_break": 0.7178799203008688,
+      "lgd_multiplier_star": 6.674767944025993
+    },
+    "schválit vše": {
+      "delta_star": 1.0828694701194763,
+      "mean_risk_at_break": 0.4607848870132268,
+      "lgd_multiplier_star": 2.400307036860515
+    }
+  },
+  "break_points_lgd_2007_08": {
+    "běžné pravidlo": {
+      "delta_star": 1.1418935656547546,
+      "mean_risk_at_break": 0.4733281259502079,
+      "lgd_multiplier_star": 2.6479342861363557
+    },
+    "opatrné pravidlo": {
+      "delta_star": 1.940360963344574,
+      "mean_risk_at_break": 0.6372978428179539,
+      "lgd_multiplier_star": 4.961458519419672
+    },
+    "schválit vše": {
+      "delta_star": 0.7001516222953796,
+      "mean_risk_at_break": 0.3806857338501178,
+      "lgd_multiplier_star": 1.78418544241876
+    }
+  },
+  "scenarios": {
+    "výchozí": {
+      "běžné pravidlo": {
+        "approved": 0.6543651688849695,
+        "profit_per_loan": 7286.646804202391
+      },
+      "opatrné pravidlo": {
+        "approved": 0.3399848239371629,
+        "profit_per_loan": 6450.1737510436315
+      },
+      "schválit vše": {
+        "approved": 1.0,
+        "profit_per_loan": 6554.00266336031
+      }
+    },
+    "rok 2007 znovu": {
+      "běžné pravidlo": {
+        "approved": 0.6543651688849695,
+        "profit_per_loan": 1220.5095828425651
+      },
+      "opatrné pravidlo": {
+        "approved": 0.3399848239371629,
+        "profit_per_loan": 3638.4130574236206
+      },
+      "schválit vše": {
+        "approved": 1.0,
+        "profit_per_loan": -2043.1409663243633
+      }
+    },
+    "mírná verze": {
+      "běžné pravidlo": {
+        "approved": 0.6543651688849695,
+        "profit_per_loan": 4733.972421965752
+      },
+      "opatrné pravidlo": {
+        "approved": 0.3399848239371629,
+        "profit_per_loan": 5344.255407335326
+      },
+      "schválit vše": {
+        "approved": 1.0,
+        "profit_per_loan": 2708.4034308776554
+      }
+    }
+  },
+  "realized_2007_08": {
+    "běžné pravidlo": 2813.431596503195,
+    "opatrné pravidlo": 3808.793166767392,
+    "schválit vše": 374.7865714803529
+  }
+}
