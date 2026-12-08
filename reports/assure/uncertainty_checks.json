@@ -1,0 +1,113 @@
+{
+  "register": {
+    "U1": {
+      "statistic": "podíl buněk rok × decil, kde skutečnost leží v 90% intervalu",
+      "value": 0.55,
+      "cells": 20,
+      "coverage_80": 0.4,
+      "light": "červená"
+    },
+    "U2": {
+      "statistic": "test AUC podle ECB (SE z bootstrapu po bankách)",
+      "auc_before": 0.6813289464229867,
+      "auc_now": 0.6645605118160753,
+      "drop": 0.016768434606911353,
+      "se": 0.022795525995661356,
+      "S": 0.7356020040995267,
+      "p_value": 0.2309864712952936,
+      "light": "zelená"
+    },
+    "U3": {
+      "statistic": "podíl úvěrů, jejichž 90% interval obsahuje práh (marže 10 %)",
+      "value": 0.6745759931092471,
+      "sure_approve": 0.25249687250056396,
+      "sure_reject": 0.07292713439018889,
+      "light": "červená"
+    },
+    "U4": {
+      "statistic": "podíl úvěrů, u kterých champion a challenger rozhodnou jinak",
+      "value": 0.27999835934455813,
+      "light": "červená"
+    }
+  },
+  "intervals": {
+    "80": {
+      "level": 0.8,
+      "shift": 0.528785664857373,
+      "low": -0.12367454388206056,
+      "high": 1.2628663471055959
+    },
+    "90": {
+      "level": 0.9,
+      "shift": 0.528785664857373,
+      "low": -0.3263981588893911,
+      "high": 1.4813408651409266
+    }
+  },
+  "auc": {
+    "champion_auc": 0.6645605118160753,
+    "challenger_auc": 0.5478642576815194,
+    "se_delong": 0.0017235899486020949,
+    "se_bank_bootstrap": 0.022795525995661356,
+    "design_effect": 174.91672205090325,
+    "ecb_test_bank_bootstrap": {
+      "auc_before": 0.6813289464229867,
+      "auc_now": 0.6645605118160753,
+      "drop": 0.016768434606911353,
+      "se": 0.022795525995661356,
+      "S": 0.7356020040995267,
+      "p_value": 0.2309864712952936
+    },
+    "ecb_test_delong": {
+      "auc_before": 0.6813289464229867,
+      "auc_now": 0.6645605118160753,
+      "drop": 0.016768434606911353,
+      "se": 0.0017235899486020949,
+      "S": 9.72878416964039,
+      "p_value": 0.0
+    },
+    "difference": {
+      "value": 0.11669625413455598,
+      "delong_se": 0.0021364817720985665,
+      "delong_p": 0.0,
+      "bootstrap_ci95": [
+        0.04342621733136333,
+        0.19321096331081897
+      ],
+      "bootstrap_p": 0.002997002997002997
+    }
+  },
+  "grey_zone": {
+    "sure_approve": 0.25249687250056396,
+    "sure_reject": 0.07292713439018889,
+    "grey": 0.6745759931092471
+  },
+  "model_disagreement": {
+    "share_differ": 0.27999835934455813,
+    "groups": {
+      "jen champion schválí": {
+        "share": 0.08507823875638318,
+        "default_rate": 0.3684464264191877
+      },
+      "jen challenger schválí": {
+        "share": 0.19492012058817498,
+        "default_rate": 0.5421642379925299
+      }
+    },
+    "mean_abs_risk_diff": 0.1090830668058056,
+    "share_risk_diff_over_10pp": 0.396126002337934
+  },
+  "careful_rule": {
+    "approved_normal": 0.6543651688849695,
+    "approved_careful": 0.3399848239371629,
+    "diff_per_loan_usd": 995.3615702641969,
+    "ci95": [
+      402.49699537367724,
+      1514.3679051834877
+    ],
+    "diff_total_usd": 97069651.055305,
+    "p_value": 0.002997002997002997
+  },
+  "n_boot": 1000,
+  "seed": 0
+}
