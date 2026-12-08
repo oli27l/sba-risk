@@ -84,3 +84,63 @@ rodina (α = 0,05). Testy odvětví v T6 tvoří samostatnou rodinu, opravenou t
 | T4 🔴 | model se smí používat jen pro pořadí rizika, ne pro schvalování |
 | T5–T8 🔴 | champion zůstává; limit + akce z tabulky (překalibrovat, upozornit, rozhoduje člověk) |
 | jinak | **champion zůstává** |
+
+---
+
+# Part II: Nejistota (doplněno 8. 12. 2026, před výpočtem)
+
+Plán je opět sepsaný **dřív** než výsledky a commitnutý samostatně. Kandidáti a testovací úvěry
+jsou stejní jako v Part I. Na nejistotu se ptám u **championa**.
+
+## 6. Jaký interval a co pokrývá
+
+- **Postup:** stejný jako 80% interval z Develop (`uncertainty.py`). Bootstrap po bankách (20×) se
+  sečte s chybou modelu o 1–3 roky dopředu. Obojí je jen z let 1990–2003.
+- **90% interval:** 5. a 95. percentil **stejných** odchylek. Spočítá se a uloží do
+  `assure/frozen/intervals.json` dřív, než se podívám na pokrytí na testu. Přepočítaný 80% interval
+  musí vyjít stejně jako zmrazený (kontrola, že postup je opravdu stejný).
+- **Co interval pokrývá:** pravděpodobnost odepsání **skupiny podobných úvěrů** v roce, kdy byly
+  schválené. Jde tedy o průměr, ne o výsledek jednoho úvěru (ten je jen 0, nebo 1). Interval
+  zahrnuje i to, jak se riziko mění mezi roky. Je to proto předpovědní interval pro podíl
+  odepsaných v budoucím roce, ne jen interval spolehlivosti průměru z minulosti.
+
+**Co už vím z Part I (přiznávám předem):**
+- champion riziko na 2007–08 podceňuje: bias −18,6 p. b. v roce 2007 a −13,2 p. b. v roce 2008 (T5 🔴);
+- AUC na celém testu je 0,665.
+
+Pokrytí proto čekám spíš nízké. Nová jsou čísla: 90% interval, pokrytí, test poklesu AUC, šedá zóna a shoda modelů.
+
+## 7. Registr testů Part II
+
+| ID | Otázka | Statistika | 🟢 zelená | 🟠 oranžová | 🔴 červená | Akce při 🟠 / 🔴 |
+|---|---|---|---|---|---|---|
+| **U1** | Pokrývá 90% interval skutečnost? | podíl buněk rok × decil predikce (20 buněk), ve kterých skutečný podíl odepsaných leží v 90% intervalu | ≥ 80 % | 60–80 % | < 60 % | 🟠 uvést, že interval je užší, než tvrdí; 🔴 interval nepodávat jako 90% jistotu, v Develop ho stavět i z krizových let |
+| **U2** | Zhoršilo se řazení oproti Develop? (test AUC podle ECB) | S = (AUC_Develop − AUC_test) / SE, jednostranně; AUC_Develop = 0,681 (test 2004–06), SE z bootstrapu po bankách | p ≥ 0,05 | p < 0,05 a pokles < 0,05 | p < 0,05 a pokles ≥ 0,05 | 🟠 sledovat po rocích; 🔴 zpět do Develop |
+| **U3** | Kolik rozhodnutí je nejistých? (šedá zóna) | podíl úvěrů, jejichž 90% interval obsahuje práh `break_even` (marže 10 %) | < 20 % | 20–40 % | > 40 % | 🟠 / 🔴 úvěry v šedé zóně posuzuje člověk; v reportu uvést kolik jich je |
+| **U4** | Záleží rozhodnutí na volbě modelu? | podíl úvěrů, u kterých champion a challenger rozhodnou jinak (marže 10 %) | < 10 % | 10–25 % | > 25 % | 🟠 / 🔴 uvést jako nejistotu modelu; o volbě modelu rozhoduje T3 (zisk) |
+
+**Proč tyto hranice:**
+- **U1:** když je interval správný, padne do něj 90 % buněk. Při 20 buňkách může náhodou vyjít i 80 %
+  (asi 1,5 směrodatné odchylky). Pod 60 % už nejde o náhodu.
+- **U2:** pokles do 0,05 je malý proti náskoku championa před benchmarkem (asi 0,13 AUC). Test ECB
+  porovnává AUC s hodnotou z první validace a hodnotí se p-hodnotou.
+- **U3:** kdyby člověk musel posoudit víc než 40 % úvěrů, model mu moc práce neušetří.
+- **U4:** rozdíl do 10 % úvěrů je malý. Nad 25 % rozhodnutí silně závisí na tom, jaký model zvolíme.
+
+**Doplňková čísla bez semaforu:**
+- pokrytí 80% intervalu, pro srovnání s Develop (tam 83 % buněk na 2004–06);
+- **dolní odhad skutečnosti:** kdyby chybějící (v roce 2014 ještě běžící) úvěry všechny splatily,
+  byl by podíl odepsaných = pozorovaný podíl × část úvěrů, která je v datech (72 % pro 2007, 57 % pro 2008);
+- **DeLongův test** rozdílu AUC champion − challenger na stejných úvěrech. K němu srovnání chyby AUC
+  z DeLongova vzorce (předpokládá nezávislé úvěry) a z bootstrapu po bankách;
+- **opatrné pravidlo** (rezerva na nejistotu, *margin of conservatism*): schválit, jen když je pod
+  prahem i horní hranice 80% intervalu. Uvede se jeho zisk proti běžnému pravidlu.
+
+## 8. Rozhodnutí podle výsledků Part II (stanoveno předem)
+
+| Výsledek | Rozhodnutí |
+|---|---|
+| U2 🔴 | **zpět do Develop** |
+| U1 🔴 | champion zůstává, interval se ale v reportu i v balíčku nesmí podávat jako 90% jistota (limit + úkol pro Develop) |
+| U3 nebo U4 🟠 / 🔴 | champion zůstává; úvěry v šedé zóně posuzuje člověk, uvést v limitech |
+| jinak | **champion zůstává**, interval platí |
