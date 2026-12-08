@@ -1,6 +1,7 @@
 """Backtest zmrazených kandidátů (Model Assurance, Part I).
 
-Plán testů je v assure/TEST_PLAN.md a vznikl dřív než výsledky (commit bf9c937).
+Plán testů je v assure/TEST_PLAN.md a vznikl dřív než výsledky
+(commit „Add assurance test plan (Part I)“ v git log, před tagem assure-frozen).
 Poctivý test jsou úvěry schválené 2007–08: roky 2004–06 jsme použili při vývoji.
 
 1. completeness(): kolik úvěrů z let 2006–08 v datech je proti oficiálním počtům SBA
